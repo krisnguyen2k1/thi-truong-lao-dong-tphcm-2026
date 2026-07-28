@@ -1,0 +1,763 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="description" content="Dashboard phân tích chuyên sâu thị trường lao động TP.HCM 2026: cung-cầu, lệch pha kỹ năng, tác động sáp nhập và AI. Dữ liệu từ Cục Thống kê, Trung tâm Dịch vụ việc làm TP.HCM, ManpowerGroup.">
+<meta name="keywords" content="thị trường lao động TPHCM, việc làm 2026, tuyển dụng TPHCM, nhân lực, HR, L&D, lệch pha kỹ năng">
+<meta name="author" content="krisnguyen2k1">
+<meta property="og:title" content="Thị trường lao động TP.HCM 2026 — Dashboard phân tích">
+<meta property="og:description" content="Phân tích chuyên sâu cung–cầu, lệch pha kỹ năng, tác động sáp nhập & AI. Cập nhật đến tháng 7/2026.">
+<meta property="og:type" content="website">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>📊</text></svg>">
+<title>Thị trường lao động TP.HCM 2026 — Dashboard phân tích</title>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.min.js"></script>
+<style>
+:root{
+  --bg:#0d1117; --panel:#161b22; --panel2:#1c2230; --line:#2a3140;
+  --txt:#e6edf3; --txt2:#9aa7b8; --txt3:#6e7d90;
+  --accent:#4f9cf9; --accent2:#7c5cff;
+  --green:#2ecc8f; --amber:#f5a524; --red:#f4516c; --teal:#17c1c9; --pink:#ff6b9d;
+  --grid:rgba(255,255,255,.06);
+}
+*{box-sizing:border-box;margin:0;padding:0}
+body{
+  background:var(--bg); color:var(--txt);
+  font-family:'Segoe UI',system-ui,-apple-system,'Helvetica Neue',Arial,sans-serif;
+  line-height:1.6; padding:0 0 60px;
+}
+.wrap{max-width:1400px;margin:0 auto;padding:0 20px}
+
+/* HEADER */
+header{
+  background:linear-gradient(135deg,#12263f 0%,#1a1633 55%,#0d1117 100%);
+  border-bottom:1px solid var(--line); padding:34px 0 28px; margin-bottom:26px;
+}
+h1{font-size:31px;font-weight:700;letter-spacing:-.5px;margin-bottom:8px}
+h1 span{background:linear-gradient(90deg,var(--accent),var(--accent2));-webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent}
+.sub{color:var(--txt2);font-size:15px;max-width:900px}
+.stamp{display:inline-flex;gap:8px;align-items:center;margin-top:14px;font-size:12.5px;color:var(--txt3);
+  background:rgba(255,255,255,.04);border:1px solid var(--line);padding:6px 12px;border-radius:20px}
+.dot{width:7px;height:7px;border-radius:50%;background:var(--green);box-shadow:0 0 8px var(--green)}
+
+/* TABS */
+.tabs{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:24px;border-bottom:1px solid var(--line);padding-bottom:0}
+.tab{
+  background:none;border:none;color:var(--txt2);font-size:14px;font-weight:600;
+  padding:11px 16px;cursor:pointer;border-bottom:2px solid transparent;
+  font-family:inherit;transition:.15s;white-space:nowrap;
+}
+.tab:hover{color:var(--txt);background:rgba(255,255,255,.03)}
+.tab.on{color:var(--accent);border-bottom-color:var(--accent)}
+.page{display:none;animation:fade .25s ease}
+.page.on{display:block}
+@keyframes fade{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
+
+/* KPI */
+.kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(215px,1fr));gap:14px;margin-bottom:24px}
+.kpi{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:17px 18px;position:relative;overflow:hidden}
+.kpi::before{content:'';position:absolute;left:0;top:0;bottom:0;width:3px;background:var(--accent)}
+.kpi.g::before{background:var(--green)} .kpi.a::before{background:var(--amber)}
+.kpi.r::before{background:var(--red)} .kpi.t::before{background:var(--teal)}
+.kpi.p::before{background:var(--accent2)}
+.kpi .lab{font-size:11.5px;color:var(--txt2);text-transform:uppercase;letter-spacing:.6px;font-weight:600;margin-bottom:7px}
+.kpi .val{font-size:28px;font-weight:700;line-height:1.15;letter-spacing:-.5px}
+.kpi .val small{font-size:15px;font-weight:600;color:var(--txt2)}
+.kpi .note{font-size:12px;color:var(--txt3);margin-top:6px}
+.kpi .chg{font-size:12px;font-weight:600;margin-top:5px}
+.up{color:var(--green)} .down{color:var(--red)} .flat{color:var(--txt2)}
+
+/* CARDS */
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:18px;margin-bottom:20px}
+.grid3{display:grid;grid-template-columns:repeat(3,1fr);gap:18px;margin-bottom:20px}
+.grid32{display:grid;grid-template-columns:1.6fr 1fr;gap:18px;margin-bottom:20px}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:20px}
+.card h3{font-size:15.5px;font-weight:700;margin-bottom:4px}
+.card .cap{font-size:12.5px;color:var(--txt3);margin-bottom:16px}
+.chartbox{position:relative;height:300px}
+.chartbox.tall{height:380px}
+.chartbox.short{height:250px}
+
+/* INSIGHT */
+.insight{
+  background:linear-gradient(135deg,rgba(79,156,249,.09),rgba(124,92,255,.05));
+  border:1px solid rgba(79,156,249,.28);border-left:3px solid var(--accent);
+  border-radius:10px;padding:15px 17px;margin:16px 0;font-size:14px;color:#cfe0f5;
+}
+.insight b{color:#fff}
+.insight.warn{background:linear-gradient(135deg,rgba(244,81,108,.09),rgba(245,165,36,.05));border-color:rgba(244,81,108,.3);border-left-color:var(--red);color:#f6d5db}
+.insight.ok{background:linear-gradient(135deg,rgba(46,204,143,.09),rgba(23,193,201,.05));border-color:rgba(46,204,143,.28);border-left-color:var(--green);color:#cdf0e2}
+.insight .t{display:block;font-weight:700;color:#fff;margin-bottom:6px;font-size:13px;text-transform:uppercase;letter-spacing:.5px}
+
+/* TABLE */
+table{width:100%;border-collapse:collapse;font-size:13.5px}
+th{text-align:left;padding:10px 12px;background:var(--panel2);color:var(--txt2);font-size:11.5px;
+   text-transform:uppercase;letter-spacing:.5px;font-weight:700;border-bottom:1px solid var(--line)}
+td{padding:10px 12px;border-bottom:1px solid rgba(255,255,255,.045)}
+tr:last-child td{border-bottom:none}
+tbody tr:hover{background:rgba(255,255,255,.025)}
+.num{text-align:right;font-variant-numeric:tabular-nums;font-weight:600}
+.badge{display:inline-block;padding:2.5px 9px;border-radius:20px;font-size:11.5px;font-weight:700}
+.b-hot{background:rgba(244,81,108,.16);color:#ff8fa3}
+.b-warm{background:rgba(245,165,36,.16);color:#ffc55c}
+.b-cool{background:rgba(79,156,249,.16);color:#7ab6ff}
+.b-cold{background:rgba(110,125,144,.18);color:#9aa7b8}
+.b-ok{background:rgba(46,204,143,.16);color:#5ce0ac}
+
+/* MISC */
+.sec-title{font-size:19px;font-weight:700;margin:30px 0 6px;padding-left:12px;border-left:3px solid var(--accent)}
+.sec-sub{color:var(--txt2);font-size:13.5px;margin-bottom:18px;padding-left:15px}
+ul.clean{list-style:none;padding-left:0}
+ul.clean li{padding:8px 0 8px 22px;position:relative;font-size:13.8px;color:#c9d5e4;border-bottom:1px solid rgba(255,255,255,.04)}
+ul.clean li:last-child{border-bottom:none}
+ul.clean li::before{content:'▸';position:absolute;left:2px;color:var(--accent);font-weight:700}
+ul.clean li b{color:#fff}
+.pill{display:inline-block;padding:4px 11px;margin:3px 4px 3px 0;border-radius:6px;font-size:12.5px;
+  background:var(--panel2);border:1px solid var(--line);color:#c9d5e4}
+.pill.hi{background:rgba(46,204,143,.12);border-color:rgba(46,204,143,.3);color:#7fe3bd}
+.pill.lo{background:rgba(244,81,108,.12);border-color:rgba(244,81,108,.3);color:#ff9aab}
+.srclist{font-size:13px;color:var(--txt2)}
+.srclist a{color:var(--accent);text-decoration:none}
+.srclist a:hover{text-decoration:underline}
+.srclist li{padding:9px 0;border-bottom:1px solid rgba(255,255,255,.05)}
+footer{margin-top:40px;padding-top:20px;border-top:1px solid var(--line);color:var(--txt3);font-size:12.5px;text-align:center}
+
+/* funnel/flow */
+.flow{display:flex;align-items:stretch;gap:0;margin:14px 0;flex-wrap:wrap}
+.step{flex:1;min-width:150px;background:var(--panel2);border:1px solid var(--line);padding:14px;position:relative}
+.step:first-child{border-radius:8px 0 0 8px}
+.step:last-child{border-radius:0 8px 8px 0}
+.step .n{font-size:11px;color:var(--txt3);font-weight:700;letter-spacing:.5px}
+.step .v{font-size:21px;font-weight:700;margin:4px 0 2px}
+.step .d{font-size:12px;color:var(--txt2)}
+
+@media(max-width:1000px){.grid2,.grid3,.grid32{grid-template-columns:1fr}}
+</style>
+</head>
+<body>
+
+<header>
+  <div class="wrap">
+    <h1>Thị trường lao động <span>TP.HCM 2026</span></h1>
+    <p class="sub">Phân tích chuyên sâu cung – cầu, lệch pha kỹ năng, tác động sáp nhập &amp; AI. Dữ liệu tổng hợp từ Cục Thống kê, Trung tâm Dịch vụ việc làm TP.HCM (CSE), ManpowerGroup và báo chí chính thống.</p>
+    <div class="stamp"><span class="dot"></span> Cập nhật dữ liệu đến <b style="color:var(--txt)">tháng 7/2026</b> &nbsp;·&nbsp; Ngày lập: 28/07/2026</div>
+  </div>
+</header>
+
+<div class="wrap">
+
+<div class="tabs">
+  <button class="tab on" data-p="p1">1 · Tổng quan</button>
+  <button class="tab" data-p="p2">2 · Cung – Cầu &amp; Lệch pha</button>
+  <button class="tab" data-p="p3">3 · Ngành nghề &amp; Kỹ năng</button>
+  <button class="tab" data-p="p4">4 · Sáp nhập &amp; AI</button>
+  <button class="tab" data-p="p5">5 · Góc nhìn HR / L&amp;D</button>
+  <button class="tab" data-p="p6">6 · Nguồn &amp; Hạn chế dữ liệu</button>
+</div>
+
+<!-- ================= PAGE 1 ================= -->
+<div class="page on" id="p1">
+
+  <div class="kpis">
+    <div class="kpi"><div class="lab">Nhu cầu tuyển dụng 2026</div><div class="val">313.681 <small>vị trí</small></div><div class="note">TP.HCM mới (gồm BD &amp; BR-VT cũ)</div></div>
+    <div class="kpi g"><div class="lab">Tỷ lệ cầu / cung</div><div class="val">1,64<small>×</small></div><div class="chg up">Cầu vượt cung năm thứ 2 liên tiếp</div></div>
+    <div class="kpi a"><div class="lab">Hồ sơ BHTN 6T/2026</div><div class="val">102.395</div><div class="chg flat">+0,72% so cùng kỳ (+732 hồ sơ)</div></div>
+    <div class="kpi r"><div class="lab">Thất nghiệp 15–24 tuổi (TT)</div><div class="val">9,75<small>%</small></div><div class="chg down">Gấp ~3,9× tỷ lệ thành thị chung (2,49%)</div></div>
+    <div class="kpi t"><div class="lab">Thu nhập BQ Q2/2026</div><div class="val">9,0 <small>tr/tháng</small></div><div class="chg up">+8,7% so cùng kỳ 2025</div></div>
+    <div class="kpi p"><div class="lab">NEO Q3/2026 (Việt Nam)</div><div class="val">+28<small>%</small></div><div class="chg down">−19 điểm % so với Q2</div></div>
+  </div>
+
+  <div class="insight">
+    <span class="t">Luận điểm chính</span>
+    Thị trường lao động TP.HCM 2026 <b>không thiếu người — thiếu người đúng loại</b>. Tổng cầu vượt tổng cung 1,64 lần, nhưng độ vênh nằm ở <b>cấu trúc</b>: dư thừa lao động có bằng đại học và khối marketing/truyền thông, trong khi thiếu nghiêm trọng công nhân kỹ thuật và lao động vận hành máy. Đây là <b>bài toán mismatch (lệch pha), không phải bài toán thiếu hụt (shortage)</b> — và hai bài toán này cần hai loại giải pháp hoàn toàn khác nhau.
+  </div>
+
+  <div class="grid32">
+    <div class="card">
+      <h3>Cung – cầu lao động theo quý</h3>
+      <p class="cap">Đơn vị: nghìn vị trí / nghìn người · Q2 &amp; Q3-2026 là dự báo của CSE</p>
+      <div class="chartbox"><canvas id="c_sd"></canvas></div>
+    </div>
+    <div class="card">
+      <h3>Phân bổ nhu cầu 2026 theo địa bàn</h3>
+      <p class="cap">TP.HCM sau sáp nhập · tổng 313.681 vị trí</p>
+      <div class="chartbox"><canvas id="c_geo"></canvas></div>
+    </div>
+  </div>
+
+  <div class="sec-title">Bối cảnh vĩ mô cả nước — Quý II/2026</div>
+  <p class="sec-sub">Số liệu Cục Thống kê công bố 03/07/2026. TP.HCM vận hành trong một nền vĩ mô ổn định, nên áp lực thị trường lao động của Thành phố mang tính <b>cơ cấu địa phương</b> chứ không phải suy thoái chung.</p>
+
+  <div class="grid3">
+    <div class="card">
+      <h3>Các chỉ số then chốt cả nước</h3>
+      <p class="cap">Q2/2026</p>
+      <ul class="clean">
+        <li>Lực lượng lao động: <b>53,8 triệu</b> (+693,5 nghìn YoY)</li>
+        <li>Lao động có việc làm: <b>52,7 triệu</b></li>
+        <li>Thất nghiệp trong độ tuổi: <b>2,23%</b> — thành thị <b>2,49%</b></li>
+        <li>Thiếu việc làm: <b>1,62%</b> (thấp hơn 0,11 đpt YoY)</li>
+        <li>Lao động phi chính thức: <b>61,7%</b> (giảm 1,8 đpt YoY)</li>
+        <li>Qua đào tạo có bằng/chứng chỉ: <b>29,8%</b></li>
+        <li>Không sử dụng hết tiềm năng: <b>3,96%</b> (~2,13 triệu người)</li>
+      </ul>
+    </div>
+    <div class="card">
+      <h3>Cơ cấu lao động theo khu vực kinh tế</h3>
+      <p class="cap">Q2/2026 · % lao động có việc làm</p>
+      <div class="chartbox short"><canvas id="c_sector"></canvas></div>
+    </div>
+    <div class="card">
+      <h3>Thu nhập bình quân</h3>
+      <p class="cap">Q2/2026 · triệu đồng/tháng</p>
+      <div class="chartbox short"><canvas id="c_income"></canvas></div>
+    </div>
+  </div>
+
+  <div class="insight warn">
+    <span class="t">Nghịch lý cần chú ý</span>
+    Tỷ lệ thất nghiệp chung cả nước gần như đứng yên (2,23%), nhưng <b>thất nghiệp thanh niên 15–24 tuổi tại thành thị lên 9,75%</b> và 6 tháng đầu năm tăng 0,71 đpt so cùng kỳ. Nghĩa là gánh nặng điều chỉnh của thị trường đang <b>dồn hết lên nhóm mới gia nhập</b> — chính là nhóm mà TP.HCM tiếp nhận nhiều nhất mỗi năm.
+  </div>
+</div>
+
+<!-- ================= PAGE 2 ================= -->
+<div class="page" id="p2">
+
+  <div class="sec-title">Chuỗi logic: từ "cầu vượt cung" đến "vẫn khó tuyển"</div>
+  <p class="sec-sub">Nếu chỉ nhìn con số tổng, thị trường có vẻ thuận lợi cho người tìm việc. Nhưng khi bóc tách theo trình độ, con số đảo chiều.</p>
+
+  <div class="flow">
+    <div class="step"><div class="n">BƯỚC 1 · TỔNG CẦU</div><div class="v" style="color:var(--green)">82.700</div><div class="d">vị trí tuyển dụng (Q1/2026)</div></div>
+    <div class="step"><div class="n">BƯỚC 2 · TỔNG CUNG</div><div class="v" style="color:var(--accent)">52.600</div><div class="d">người có nhu cầu tìm việc</div></div>
+    <div class="step"><div class="n">BƯỚC 3 · KHOẢNG TRỐNG</div><div class="v" style="color:var(--amber)">+30.100</div><div class="d">dư cầu danh nghĩa (1,57×)</div></div>
+    <div class="step"><div class="n">BƯỚC 4 · THỰC TẾ</div><div class="v" style="color:var(--red)">Vẫn khó tuyển</div><div class="d">vì cấu trúc trình độ lệch pha</div></div>
+  </div>
+
+  <div class="grid2">
+    <div class="card">
+      <h3>Lệch pha theo trình độ chuyên môn</h3>
+      <p class="cap">Q2/2026 · % trong tổng cung và tổng cầu (dữ liệu CSE)</p>
+      <div class="chartbox tall"><canvas id="c_edu"></canvas></div>
+    </div>
+    <div class="card">
+      <h3>Chỉ số căng thẳng cầu/cung theo nhóm</h3>
+      <p class="cap">Tỷ lệ %cầu ÷ %cung · &gt;1 = thiếu người, &lt;1 = thừa người</p>
+      <div class="chartbox tall"><canvas id="c_tension"></canvas></div>
+    </div>
+  </div>
+
+  <div class="insight warn">
+    <span class="t">Phát hiện quan trọng nhất của toàn bộ phân tích</span>
+    Nhóm <b>đại học</b>: chiếm 13,08% nguồn cung nhưng chỉ 4,41% nhu cầu → chỉ số căng thẳng <b>0,34</b>, tức là cứ 1 chỗ làm yêu cầu bằng đại học thì có gần <b>3 ứng viên đại học</b> cạnh tranh.<br><br>
+    Nhóm <b>không xác định trình độ + THCS</b>: 67,7% nhu cầu (56.030 vị trí) nhưng chỉ 33,35% nguồn cung → chỉ số <b>2,03</b>, thiếu người gấp đôi.<br><br>
+    <b>Hệ quả thực tế:</b> nhiều ứng viên trình độ cao phải chấp nhận vị trí yêu cầu thấp hơn để duy trì thu nhập (under-employment) — điều này không xuất hiện trong con số thất nghiệp 2,23%, nên <b>thống kê chính thức đang che giấu mức độ lãng phí nguồn nhân lực thực sự</b>.
+  </div>
+
+  <div class="grid2">
+    <div class="card">
+      <h3>Cơ cấu người hưởng BHTN theo tuổi</h3>
+      <p class="cap">Q1/2026 · TP.HCM · gần 33.000 người đang hưởng</p>
+      <div class="chartbox"><canvas id="c_age"></canvas></div>
+    </div>
+    <div class="card">
+      <h3>Hồ sơ đề nghị hưởng trợ cấp thất nghiệp</h3>
+      <p class="cap">TP.HCM · 6 tháng đầu năm · so sánh 2025 vs 2026</p>
+      <div class="chartbox"><canvas id="c_ui"></canvas></div>
+    </div>
+  </div>
+
+  <div class="insight">
+    <span class="t">Nhóm 30–45 tuổi: điểm nghẽn bị đánh giá thấp</span>
+    Nhóm 30–45 chiếm <b>54%</b> (hơn 18.000/33.000) số người hưởng BHTN quý I. Đây không phải nhóm "khó kiếm việc vì thiếu kinh nghiệm" mà ngược lại — họ có kinh nghiệm nhưng:
+    <br>• Doanh nghiệp ưu tiên tuyển dưới 40 tuổi (khả năng thích nghi công nghệ)
+    <br>• Họ chịu áp lực tài chính/gia đình nên chỉ chọn việc ổn định, có phúc lợi → thu hẹp lựa chọn
+    <br>• Lao động trên 45 tuổi chiếm <b>20,4%</b> lực lượng lao động — quy mô đủ lớn để trở thành vấn đề xã hội nếu không có chính sách chuyển đổi nghề.
+    <br><br>Lao động <b>nữ</b> chiếm ưu thế trong nhóm hưởng BHTN (10.100 nữ vs ~8.000 nam), trong khi nhu cầu tuyển dụng lại nghiêng về nam (sản xuất, vận hành máy, cảng biển) → <b>lệch pha giới tính</b> chồng lên lệch pha trình độ.
+  </div>
+
+  <div class="card">
+    <h3>Bảng tổng hợp lệch pha cung – cầu</h3>
+    <p class="cap">Q2/2026 · nguồn: Trung tâm Dịch vụ việc làm TP.HCM</p>
+    <table>
+      <thead><tr><th>Nhóm</th><th class="num">% Nguồn cung</th><th class="num">% Nhu cầu</th><th class="num">Chỉ số căng thẳng</th><th>Đánh giá</th></tr></thead>
+      <tbody>
+        <tr><td>Sản xuất &amp; vận hành máy</td><td class="num">3.925 người</td><td class="num">12.756 vị trí</td><td class="num" style="color:var(--red)">3,25</td><td><span class="badge b-hot">Thiếu nghiêm trọng</span></td></tr>
+        <tr><td>Không xác định trình độ + THCS</td><td class="num">33,35%</td><td class="num">67,70%</td><td class="num" style="color:var(--red)">2,03</td><td><span class="badge b-hot">Thiếu nghiêm trọng</span></td></tr>
+        <tr><td>Kinh doanh – Bán lẻ (THPT)</td><td class="num">44,66%</td><td class="num">~ tương ứng</td><td class="num" style="color:var(--green)">≈ 1,0</td><td><span class="badge b-ok">Cân bằng</span></td></tr>
+        <tr><td>Trình độ Đại học</td><td class="num">13,08%</td><td class="num">4,41%</td><td class="num" style="color:var(--amber)">0,34</td><td><span class="badge b-cool">Dư cung</span></td></tr>
+        <tr><td>Marketing – Truyền thông</td><td class="num">9,58%</td><td class="num">1,27%</td><td class="num" style="color:var(--accent2)">0,13</td><td><span class="badge b-cold">Dư cung nặng</span></td></tr>
+      </tbody>
+    </table>
+  </div>
+</div>
+
+<!-- ================= PAGE 3 ================= -->
+<div class="page" id="p3">
+
+  <div class="sec-title">Bản đồ ngành nghề: nóng – ấm – nguội</div>
+  <p class="sec-sub">Phân loại dựa trên dự báo CSE cho Q2–Q3/2026 và định hướng phát triển 2025–2030 của TP.HCM.</p>
+
+  <div class="grid3">
+    <div class="card">
+      <h3 style="color:var(--red)">🔥 Nhóm NÓNG</h3>
+      <p class="cap">Cầu vượt cung rõ rệt, doanh nghiệp sẵn sàng tăng lương</p>
+      <span class="pill hi">Sản xuất &amp; vận hành máy</span>
+      <span class="pill hi">Kỹ sư tự động hoá</span>
+      <span class="pill hi">Bảo trì công nghiệp</span>
+      <span class="pill hi">Logistics &amp; chuỗi cung ứng</span>
+      <span class="pill hi">Điều phối cảng</span>
+      <span class="pill hi">Kỹ thuật hàng hải</span>
+      <span class="pill hi">Xuất nhập khẩu</span>
+      <span class="pill hi">An ninh mạng</span>
+      <span class="pill hi">Công nghệ thông tin</span>
+      <span class="pill hi">Thương mại điện tử</span>
+    </div>
+    <div class="card">
+      <h3 style="color:var(--amber)">🌤 Nhóm ỔN ĐỊNH</h3>
+      <p class="cap">Hấp thụ lao động tốt, cạnh tranh vừa phải</p>
+      <span class="pill">Kinh doanh – bán lẻ</span>
+      <span class="pill">F&amp;B</span>
+      <span class="pill">Du lịch – khách sạn</span>
+      <span class="pill">Quản trị khách sạn</span>
+      <span class="pill">Chăm sóc khách hàng</span>
+      <span class="pill">Tài chính – kế toán</span>
+      <span class="pill">Y tế &amp; chăm sóc sức khoẻ</span>
+      <span class="pill">Marketing số</span>
+    </div>
+    <div class="card">
+      <h3 style="color:var(--txt2)">❄️ Nhóm DƯ CUNG</h3>
+      <p class="cap">Cạnh tranh khốc liệt, nhiều người chuyển sang freelance</p>
+      <span class="pill lo">Marketing – Truyền thông truyền thống</span>
+      <span class="pill lo">Nhập liệu</span>
+      <span class="pill lo">Kế toán tác nghiệp cơ bản</span>
+      <span class="pill lo">CSKH cấp 1 (tổng đài)</span>
+      <span class="pill lo">Kiểm tra chất lượng thủ công</span>
+      <p style="font-size:12.5px;color:var(--txt3);margin-top:12px">Nhóm này trùng với danh sách công việc "định lượng cao" dễ bị AI thay thế nhất.</p>
+    </div>
+  </div>
+
+  <div class="grid2">
+    <div class="card">
+      <h3>Chênh lệch cung – cầu: nhóm nóng nhất vs nguội nhất</h3>
+      <p class="cap">Q2/2026 · số người/vị trí (nhóm sản xuất) và % (nhóm khác)</p>
+      <div class="chartbox"><canvas id="c_gap"></canvas></div>
+    </div>
+    <div class="card">
+      <h3>Khung lương tham chiếu một số vị trí</h3>
+      <p class="cap">Triệu đồng/tháng · Navigos Talent Guide 2026 &amp; VietnamSalary</p>
+      <div class="chartbox"><canvas id="c_salary"></canvas></div>
+    </div>
+  </div>
+
+  <div class="insight ok">
+    <span class="t">Điểm nóng địa lý</span>
+    Nhu cầu tuyển dụng tập trung tại <b>phường Trung Mỹ Tây (6,45% tổng cầu)</b> và <b>phường Thủ Đức (3,00%)</b> — các cụm sản xuất mở rộng quy mô. Kết hợp với phân bổ Bình Dương (cũ) 105.080 vị trí, có thể kết luận: <b>trục tuyển dụng đang dịch chuyển ra vành đai công nghiệp</b>, không còn tập trung ở lõi trung tâm dịch vụ.
+  </div>
+
+  <div class="sec-title">Kỹ năng: tiêu chuẩn mới của thị trường</div>
+
+  <div class="grid2">
+    <div class="card">
+      <h3>Mức độ phổ cập yêu cầu kỹ năng số</h3>
+      <p class="cap">% việc làm tại TP.HCM · dự báo 2026</p>
+      <div class="chartbox short"><canvas id="c_skill"></canvas></div>
+    </div>
+    <div class="card">
+      <h3>Kỹ năng doanh nghiệp đánh giá cao nhất</h3>
+      <p class="cap">Theo thứ tự ưu tiên khi tuyển dụng</p>
+      <ul class="clean">
+        <li><b>Thái độ &amp; kỷ luật</b> — doanh nghiệp tuyển thái độ trước, kỹ năng sau, bằng cấp sau cùng</li>
+        <li><b>Kỹ năng số &amp; sử dụng AI</b> — 2026 là năm AI trở thành công cụ bắt buộc, không còn là lợi thế</li>
+        <li><b>Tư duy giải quyết vấn đề &amp; phản biện</b></li>
+        <li><b>Đọc và phân tích dữ liệu</b> — "biết đọc số" không còn là đặc quyền của dân IT</li>
+        <li><b>Học nhanh – thích nghi – chịu áp lực</b></li>
+        <li><b>Giao tiếp &amp; làm việc nhóm</b></li>
+        <li><b>Ngoại ngữ</b> — tiếng Anh và tiếng Trung đặc biệt quan trọng ở vành đai FDI</li>
+      </ul>
+    </div>
+  </div>
+
+  <div class="insight">
+    <span class="t">Nghịch lý đào tạo</span>
+    Chỉ <b>8,2%</b> nguồn cung lao động có đào tạo nghề ngắn hạn, trong khi <b>39,8%</b> nhu cầu là lao động phổ thông cần biết thao tác máy và hiểu quy trình sản xuất cơ bản. Khoảng cách này không giải quyết được bằng hệ đại học 4 năm — nó cần <b>đào tạo nghề ngắn hạn 3–6 tháng</b>. Đây chính là cơ hội lớn nhất cho các đơn vị L&amp;D và trung tâm dạy nghề trong 12–24 tháng tới.
+  </div>
+</div>
+
+<!-- ================= PAGE 4 ================= -->
+<div class="page" id="p4">
+
+  <div class="sec-title">Tác động sáp nhập: một siêu đô thị, ba thị trường lao động</div>
+  <p class="sec-sub">Từ 01/07/2025, TP.HCM hợp nhất với Bình Dương và Bà Rịa – Vũng Tàu: 6.772,59 km², dân số 14.002.598 người.</p>
+
+  <div class="kpis">
+    <div class="kpi"><div class="lab">Diện tích mới</div><div class="val">6.772<small> km²</small></div><div class="note">gấp ~3,2 lần TP.HCM cũ</div></div>
+    <div class="kpi t"><div class="lab">Dân số</div><div class="val">14,0<small> triệu</small></div><div class="note">siêu đô thị lớn nhất Việt Nam</div></div>
+    <div class="kpi g"><div class="lab">TP.HCM (cũ)</div><div class="val">136.340</div><div class="note">43,5% tổng cầu · dịch vụ – tài chính – CNTT</div></div>
+    <div class="kpi a"><div class="lab">Bình Dương (cũ)</div><div class="val">105.080</div><div class="note">33,5% · sản xuất – vận hành dây chuyền</div></div>
+    <div class="kpi p"><div class="lab">BR – Vũng Tàu (cũ)</div><div class="val">72.261</div><div class="note">23,0% · cảng biển – logistics</div></div>
+  </div>
+
+  <div class="grid2">
+    <div class="card">
+      <h3>Ba "động cơ" tuyển dụng khác biệt</h3>
+      <p class="cap">Mỗi khu vực có logic thị trường lao động riêng</p>
+      <table>
+        <thead><tr><th>Khu vực</th><th>Động cơ chính</th><th>Loại lao động</th></tr></thead>
+        <tbody>
+          <tr><td><b>TP.HCM (cũ)</b></td><td>Trung tâm dịch vụ – tài chính – thương mại – logistics</td><td>Văn phòng, tài chính, CNTT, TMĐT, bán lẻ, F&amp;B, du lịch, CSKH</td></tr>
+          <tr><td><b>Bình Dương (cũ)</b></td><td>Chu kỳ giải ngân FDI, mở rộng sản xuất</td><td>Lao động phổ thông, vận hành dây chuyền, kỹ thuật viên, bảo trì</td></tr>
+          <tr><td><b>BR–Vũng Tàu (cũ)</b></td><td>Cao điểm cảng Cái Mép – Thị Vải, tuyến hàng hải mới</td><td>Cảng biển, logistics, vận tải, dịch vụ hỗ trợ cảng, kỹ thuật hàng hải</td></tr>
+        </tbody>
+      </table>
+      <div class="insight" style="margin-bottom:0">
+        <b>Hệ quả cho HR:</b> không thể áp một chiến lược tuyển dụng chung cho "TP.HCM". Ba khu vực có nguồn ứng viên, mặt bằng lương và kênh tiếp cận khác nhau hoàn toàn. Liên kết vùng cũng mở ra khả năng <b>điều tiết lao động dư thừa từ lõi ra vành đai</b>.
+      </div>
+    </div>
+    <div class="card">
+      <h3>Cơ cấu nhu cầu theo địa bàn và tính chất công việc</h3>
+      <p class="cap">Ước lượng dựa trên mô tả ngành nghề trọng điểm từng khu vực</p>
+      <div class="chartbox tall"><canvas id="c_merge"></canvas></div>
+    </div>
+  </div>
+
+  <div class="sec-title">Tác động AI &amp; tự động hoá</div>
+  <p class="sec-sub">Không còn là kịch bản tương lai — đang định hình lại yêu cầu tuyển dụng ngay trong năm 2026.</p>
+
+  <div class="grid3">
+    <div class="card">
+      <h3 style="color:var(--red)">Nhóm rủi ro cao</h3>
+      <p class="cap">Công việc "định lượng cao", quy trình lặp</p>
+      <ul class="clean">
+        <li>Kế toán tác nghiệp</li>
+        <li>Nhập liệu</li>
+        <li>Dịch vụ khách hàng cấp 1</li>
+        <li>Kiểm tra chất lượng thủ công</li>
+      </ul>
+      <p style="font-size:12.5px;color:var(--txt3);margin-top:10px">Trùng khớp với nhóm dư cung ở trang 3 → rủi ro tích luỹ.</p>
+    </div>
+    <div class="card">
+      <h3 style="color:var(--green)">Nghề mới đang hình thành</h3>
+      <ul class="clean">
+        <li>Chuyên viên dữ liệu</li>
+        <li>Chuyên gia AI / Machine Learning</li>
+        <li>Chuyên gia tự động hoá &amp; robot</li>
+        <li>Chuyên viên số hoá sản phẩm/dịch vụ</li>
+        <li>Chuyên gia logistics thông minh</li>
+        <li>Chuyên gia trải nghiệm khách hàng số</li>
+      </ul>
+    </div>
+    <div class="card">
+      <h3 style="color:var(--accent)">Con số định hướng</h3>
+      <ul class="clean">
+        <li><b>68%</b> việc làm yêu cầu kỹ năng số cơ bản</li>
+        <li><b>20%</b> yêu cầu kỹ năng số chuyên sâu</li>
+        <li><b>30%</b> — tỷ lệ lao động tay nghề cao dự kiến năm 2026</li>
+        <li><b>~1 triệu</b> lao động TP.HCM cần đến 2030, trong đó <b>~70%</b> thuộc dịch vụ – công nghiệp công nghệ cao</li>
+        <li><b>~76%</b> doanh nghiệp tuyển dụng qua kênh trực tuyến</li>
+      </ul>
+    </div>
+  </div>
+
+  <div class="insight warn">
+    <span class="t">Rủi ro cộng hưởng — điểm cần cảnh báo nhất</span>
+    Ba nhóm rủi ro đang <b>chồng lên nhau trên cùng một tập người</b>:<br>
+    ① Lao động 30–45 tuổi (54% người hưởng BHTN) &nbsp;→&nbsp; ② làm các công việc văn phòng định lượng cao (kế toán, nhập liệu, CSKH) &nbsp;→&nbsp; ③ vốn đã dư cung (nhóm đại học 0,34; marketing 0,13).<br><br>
+    Người vừa ở nhóm tuổi bị doanh nghiệp né tránh, vừa làm nghề bị AI thay thế, vừa nằm trong phân khúc dư cung — <b>xác suất tái hoà nhập thị trường thấp hơn nhiều so với con số thất nghiệp 2,23% gợi ý</b>. Đây là nhóm cần can thiệp chính sách và chương trình chuyển đổi nghề ưu tiên nhất.
+  </div>
+</div>
+
+<!-- ================= PAGE 5 ================= -->
+<div class="page" id="p5">
+
+  <div class="sec-title">Hàm ý cho công tác Nhân sự &amp; Đào tạo</div>
+  <p class="sec-sub">Chuyển từ số liệu sang hành động cụ thể cho người làm HR / L&amp;D tại TP.HCM.</p>
+
+  <div class="grid2">
+    <div class="card">
+      <h3>Tuyển dụng — 5 điều chỉnh nên làm ngay</h3>
+      <ul class="clean">
+        <li><b>Nới trần tuổi tuyển dụng.</b> Thị trường có hơn 18.000 người 30–45 tuổi đang tìm việc, đa số có kinh nghiệm. Doanh nghiệp nào bỏ rào cản "dưới 40" sẽ tiếp cận một nguồn cung dồi dào mà đối thủ đang bỏ qua.</li>
+        <li><b>Tuyển thái độ, đào tạo kỹ năng.</b> Với nhóm vận hành/kỹ thuật (chỉ số căng thẳng 3,25), chờ ứng viên "đủ tiêu chuẩn" là chiến lược thất bại. Rút ngắn yêu cầu đầu vào + bổ sung 4–8 tuần đào tạo nội bộ.</li>
+        <li><b>Tận dụng nhóm dư cung có trình độ.</b> Ứng viên đại học và marketing đang chấp nhận vị trí thấp hơn kỳ vọng — cơ hội tuyển được người giỏi hơn mức lương chi trả, nhưng phải có lộ trình thăng tiến rõ ràng nếu không sẽ mất họ khi thị trường đảo chiều.</li>
+        <li><b>Ưu tiên kênh trực tuyến + sàn giao dịch việc làm.</b> ~76% doanh nghiệp tuyển online; CSE tổ chức 101 phiên GDVL trong 6 tháng, tiếp cận hơn 364.000 lượt người — kênh miễn phí, khối lượng lớn.</li>
+        <li><b>Phân tách chiến lược theo 3 khu vực.</b> Lõi TP.HCM, Bình Dương và BR–VT có nguồn ứng viên và mặt bằng lương khác nhau — dùng chung JD và chung khung lương là sai lầm phổ biến sau sáp nhập.</li>
+      </ul>
+    </div>
+    <div class="card">
+      <h3>Đào tạo &amp; giữ chân — ưu tiên đầu tư</h3>
+      <ul class="clean">
+        <li><b>Kỹ năng số nền tảng cho toàn bộ nhân sự.</b> 68% việc làm đã yêu cầu — đây là chuẩn tối thiểu, không phải chương trình nâng cao. Bao gồm cả nhân sự sản xuất và dịch vụ.</li>
+        <li><b>Đào tạo sử dụng AI trong công việc.</b> 2026 là năm doanh nghiệp yêu cầu bắt buộc. Ưu tiên các nhóm rủi ro cao (kế toán, CSKH, nhập liệu) — chuyển họ từ "người bị thay thế" thành "người vận hành công cụ".</li>
+        <li><b>Đào tạo nghề ngắn hạn 3–6 tháng.</b> Chỉ 8,2% nguồn cung có đào tạo nghề ngắn hạn trong khi 39,8% nhu cầu là lao động phổ thông cần kỹ năng máy — khoảng trống lớn nhất và dễ lấp nhất.</li>
+        <li><b>Chương trình chuyển đổi nghề cho lao động trung niên.</b> CSE đang khuyến khích hướng nấu ăn, pha chế, trang điểm. Doanh nghiệp có thể làm tốt hơn: chuyển kỹ năng ngang sang vai trò đào tạo, kiểm soát chất lượng, giám sát.</li>
+        <li><b>Đãi ngộ &amp; phúc lợi hơn là lương thuần.</b> Nhóm 30–45 ưu tiên "công việc ổn định, có phúc lợi" — với nhóm này, gói phúc lợi có sức giữ chân mạnh hơn mức tăng lương tương đương.</li>
+        <li><b>Ngoại ngữ ở vành đai FDI.</b> Tiếng Anh và tiếng Trung là yêu cầu ngày càng rõ tại các nhà máy nước ngoài khu vực Bình Dương (cũ).</li>
+      </ul>
+    </div>
+  </div>
+
+  <div class="card">
+    <h3>Lịch chiến lược tuyển dụng theo mùa</h3>
+    <p class="cap">Dựa trên chu kỳ thị trường lao động TP.HCM 2026</p>
+    <table>
+      <thead><tr><th>Giai đoạn</th><th>Đặc điểm thị trường</th><th>Hành động HR khuyến nghị</th></tr></thead>
+      <tbody>
+        <tr><td><b>Q1 (sau Tết)</b></td><td>Thiếu hụt cục bộ, người về quê chưa quay lại, ~55.000 vị trí cần lấp ngay</td><td>Giữ chân là ưu tiên số 1 — chi phí giữ người rẻ hơn tuyển mới trong giai đoạn này</td></tr>
+        <tr><td><b>Q2 ("thời điểm vàng")</b></td><td>Cầu cao 60.000–75.000 vị trí, nhưng nguồn cung <i>giảm nhẹ</i> do tâm lý ổn định sau Tết</td><td>Đẩy mạnh tuyển dụng chủ động (headhunt, referral) thay vì đăng tin chờ ứng viên</td></tr>
+        <tr><td><b>Q3</b></td><td>NEO +28% (giảm 19 đpt so Q2) — vẫn tích cực nhưng doanh nghiệp thận trọng hơn vì chi phí năng lượng và bất ổn toàn cầu</td><td>Thời điểm tốt để tuyển vị trí chất lượng cao — cạnh tranh giảm nhưng nguồn cung vẫn tốt</td></tr>
+        <tr><td><b>Q4</b></td><td>Cao điểm sản xuất phục vụ đơn hàng cuối năm và cảng biển</td><td>Chuẩn bị nguồn lao động thời vụ từ Q3; khoá sổ tuyển dụng nhân sự chủ chốt trước tháng 11</td></tr>
+      </tbody>
+    </table>
+  </div>
+
+  <div class="insight ok">
+    <span class="t">Tóm lại cho người làm HR</span>
+    Lợi thế cạnh tranh trong tuyển dụng năm 2026 tại TP.HCM <b>không đến từ việc trả lương cao hơn</b> — mà đến từ việc <b>bỏ được những rào cản tuyển dụng mà thị trường vẫn đang giữ</b>: rào cản tuổi tác (dưới 40), rào cản bằng cấp (yêu cầu đại học cho việc không cần), và rào cản "phải có sẵn kỹ năng" (thay vì đào tạo). Ba rào cản này đang khoá lại một nguồn cung khổng lồ mà phần lớn doanh nghiệp chưa chạm tới.
+  </div>
+</div>
+
+<!-- ================= PAGE 6 ================= -->
+<div class="page" id="p6">
+
+  <div class="sec-title">Đánh giá độ tin cậy dữ liệu</div>
+  <p class="sec-sub">Phần này quan trọng ngang phần phân tích — mọi kết luận ở trên chỉ vững bằng dữ liệu nền tảng của nó.</p>
+
+  <div class="grid2">
+    <div class="card">
+      <h3>Mức độ tin cậy theo loại số liệu</h3>
+      <table>
+        <thead><tr><th>Nhóm số liệu</th><th>Nguồn</th><th>Độ tin cậy</th></tr></thead>
+        <tbody>
+          <tr><td>Thất nghiệp, thu nhập, LLLĐ cả nước</td><td>Cục Thống kê (03/07/2026)</td><td><span class="badge b-ok">Cao</span></td></tr>
+          <tr><td>Hồ sơ BHTN TP.HCM</td><td>CSE qua báo chí</td><td><span class="badge b-warm">Trung bình–Cao</span></td></tr>
+          <tr><td>Nhu cầu tuyển dụng theo địa bàn</td><td>CSE — <i>dự báo</i></td><td><span class="badge b-warm">Trung bình</span></td></tr>
+          <tr><td>Tỷ lệ % lệch pha trình độ</td><td>CSE qua báo chí</td><td><span class="badge b-warm">Trung bình</span></td></tr>
+          <tr><td>NEO Q3/2026</td><td>ManpowerGroup — mẫu 265 DN toàn quốc</td><td><span class="badge b-cool">Chỉ báo xu hướng</span></td></tr>
+          <tr><td>Khung lương theo vị trí</td><td>Navigos / VietnamSalary</td><td><span class="badge b-cool">Tham chiếu</span></td></tr>
+          <tr><td>68% / 20% kỹ năng số; 1 triệu LĐ đến 2030</td><td>Ý kiến chuyên gia</td><td><span class="badge b-cold">Ước lượng định hướng</span></td></tr>
+        </tbody>
+      </table>
+    </div>
+    <div class="card">
+      <h3>Ba mâu thuẫn dữ liệu đã phát hiện</h3>
+      <div class="insight warn" style="margin-top:0">
+        <b>① Hồ sơ BHTN TP.HCM.</b> Một nguồn nêu "cuối tháng 5/2026: 68.424 hồ sơ, <i>giảm hơn 24%</i> so cùng kỳ"; nguồn khác nêu "6 tháng: hơn 102.000 hồ sơ, <i>tăng 0,72%</i> so với 101.663 của 6T/2025". Hai phát biểu không thể cùng đúng — nếu 5 tháng đầu 2026 giảm 24% thì tháng 6/2025 phải rất thấp bất thường. <b>Dashboard này dùng con số 6 tháng (102.395) vì có mốc so sánh cụ thể và mới hơn.</b>
+      </div>
+      <div class="insight warn">
+        <b>② Quy mô nhu cầu Q2/2026.</b> Dự báo công bố là 60.000–75.000 vị trí, nhưng cơ cấu % đi kèm ("67,7% = 56.030 vị trí") ngụ ý tổng cầu ≈ 82.760 — trùng với con số 82.700 của Q1. Nhiều khả năng <b>các tỷ lệ % là cấu trúc nền của kỳ trước, không phải của khoảng dự báo 60–75k</b>. Các chỉ số căng thẳng vẫn hợp lệ vì là tỷ số tương đối.
+      </div>
+      <div class="insight warn">
+        <b>③ Số liệu "TP.HCM" trước và sau sáp nhập.</b> Từ 01/07/2025 phạm vi địa lý thay đổi lớn. Mọi so sánh chuỗi thời gian bắc qua mốc này (ví dụ 6T/2025 vs 6T/2026) <b>có thể không đồng nhất về phạm vi thống kê</b>. Cần thận trọng khi diễn giải "tăng/giảm so cùng kỳ".
+      </div>
+    </div>
+  </div>
+
+  <div class="card">
+    <h3>Những gì dữ liệu hiện có KHÔNG trả lời được</h3>
+    <ul class="clean">
+      <li><b>Tỷ lệ thất nghiệp riêng của TP.HCM Q2/2026</b> — Cục Thống kê công bố theo cấp quốc gia/thành thị–nông thôn, chưa có số riêng cho Thành phố sau sáp nhập trong các nguồn công khai.</li>
+      <li><b>Mức độ under-employment thực tế</b> — hiện tượng "người có bằng đại học làm việc không cần bằng" được mô tả định tính nhưng chưa có số liệu định lượng.</li>
+      <li><b>Số lượng việc làm thực sự bị AI thay thế</b> — các nhận định về nhóm rủi ro mang tính định tính, chưa có đo lường.</li>
+      <li><b>Cơ cấu lương chi tiết theo ngành tại TP.HCM</b> — khung lương trích dẫn là mức toàn quốc, TP.HCM thường cao hơn 10–25% nhưng không có số liệu xác nhận.</li>
+      <li><b>Tỷ lệ lấp đầy vị trí tuyển dụng</b> — biết có 313.681 vị trí nhưng không biết bao nhiêu được lấp đầy thực tế, đây là chỉ số quan trọng nhất còn thiếu.</li>
+    </ul>
+  </div>
+
+  <div class="sec-title">Nguồn dữ liệu</div>
+  <ul class="clean srclist">
+    <li><a href="https://www.nso.gov.vn/tin-tuc-thong-ke/2026/07/thong-cao-bao-chi-ve-tinh-hinh-lao-dong-viec-lam-quy-ii-va-6-thang-dau-nam-2026/" target="_blank">Cục Thống kê — Thông cáo báo chí lao động, việc làm quý II và 6 tháng đầu năm 2026</a> (03/07/2026)</li>
+    <li><a href="https://dantri.com.vn/lao-dong-viec-lam/so-nguoi-mat-viec-that-nghiep-tang-nhe-20260707134330079.htm" target="_blank">Dân trí — Số người mất việc, thất nghiệp tăng nhẹ</a> (08/07/2026)</li>
+    <li><a href="https://www.sggp.org.vn/xu-huong-chu-dao-quy-3-2026-tang-tuyen-dung-post861860.html" target="_blank">Sài Gòn Giải Phóng — Xu hướng chủ đạo quý 3-2026: Tăng tuyển dụng (ManpowerGroup)</a> (12/07/2026)</li>
+    <li><a href="https://baoxaydung.vn/thi-truong-lao-dong-tphcm-lech-pha-nhom-30-45-tuoi-chiu-ap-luc-lon-192260416163220371.htm" target="_blank">Báo Xây dựng — Thị trường lao động TP.HCM lệch pha, nhóm 30–45 tuổi chịu áp lực lớn</a> (16/04/2026)</li>
+    <li><a href="https://tuoitre.vn/nld/nhu-cau-nhan-luc-tphcm-quy-ii-2026-ra-sao-196260326154849229.htm" target="_blank">Tuổi Trẻ / Người Lao Động — Nhu cầu nhân lực TPHCM quý II-2026 ra sao?</a> (26/03/2026)</li>
+    <li><a href="https://thanhnien.vn/du-bao-nhu-cau-rat-lon-ve-viec-lam-tai-tphcm-nam-2026-185260223191715547.htm" target="_blank">Thanh Niên — Dự báo nhu cầu rất lớn về việc làm tại TP.HCM năm 2026</a> (24/02/2026)</li>
+    <li><a href="https://vietnamnet.vn/tphcm-can-hon-313-000-lao-dong-trong-nam-2026-pre2478001.html" target="_blank">VietnamNet — TPHCM cần hơn 313.000 lao động trong năm 2026</a></li>
+    <li><a href="https://thanhnien.vn/nhung-ky-nang-nao-duoc-doanh-nghiep-san-don-nam-2026-185260107182946491.htm" target="_blank">Thanh Niên — Những kỹ năng nào được doanh nghiệp săn đón năm 2026?</a></li>
+    <li><a href="https://www.vietnamworks.com/hrinsider/talent-guide-2025-bao-cao-luong-thi-truong-lao-dong-tu-navigos-group.html" target="_blank">Navigos Group — Talent Guide (Báo cáo Lương &amp; Thị trường tuyển dụng)</a></li>
+    <li><a href="https://dubaonhanluchcmc.gov.vn/" target="_blank">FALMI — Trung tâm Dự báo nhu cầu nhân lực và Thông tin thị trường lao động TP.HCM</a></li>
+  </ul>
+</div>
+
+<footer>
+  Dashboard phân tích thị trường lao động TP.HCM 2026 · Lập ngày 28/07/2026<br>
+  Số liệu tổng hợp từ nguồn công khai. Các con số dự báo có thể được cơ quan chức năng điều chỉnh.
+</footer>
+
+</div>
+
+<script>
+/* ---------- TABS ---------- */
+document.querySelectorAll('.tab').forEach(t=>{
+  t.onclick=()=>{
+    document.querySelectorAll('.tab').forEach(x=>x.classList.remove('on'));
+    document.querySelectorAll('.page').forEach(x=>x.classList.remove('on'));
+    t.classList.add('on');
+    document.getElementById(t.dataset.p).classList.add('on');
+    window.scrollTo({top:0,behavior:'smooth'});
+  };
+});
+
+/* ---------- CHART DEFAULTS ---------- */
+Chart.defaults.color='#9aa7b8';
+Chart.defaults.font.family="'Segoe UI',system-ui,sans-serif";
+Chart.defaults.font.size=12;
+Chart.defaults.plugins.legend.labels.usePointStyle=true;
+Chart.defaults.plugins.legend.labels.boxWidth=8;
+Chart.defaults.plugins.legend.labels.padding=14;
+const GRID={color:'rgba(255,255,255,.06)'};
+const C={acc:'#4f9cf9',acc2:'#7c5cff',grn:'#2ecc8f',amb:'#f5a524',red:'#f4516c',tea:'#17c1c9',pnk:'#ff6b9d',gry:'#6e7d90'};
+
+/* 1. Cung-cầu theo quý */
+new Chart(document.getElementById('c_sd'),{
+  type:'bar',
+  data:{labels:['Q1/2026','Q2/2026 (DB)','Q3/2026 (xu hướng)'],
+    datasets:[
+      {label:'Nhu cầu tuyển dụng (nghìn vị trí)',data:[82.7,67.5,null],backgroundColor:C.grn,borderRadius:5,order:2},
+      {label:'Người tìm việc (nghìn người)',data:[52.6,null,null],backgroundColor:C.acc,borderRadius:5,order:2},
+      {label:'NEO ManpowerGroup (%)',data:[null,47,28],type:'line',borderColor:C.amb,backgroundColor:C.amb,yAxisID:'y1',tension:.3,pointRadius:5,borderWidth:2.5,order:1}
+    ]},
+  options:{maintainAspectRatio:false,responsive:true,
+    scales:{
+      y:{grid:GRID,title:{display:true,text:'Nghìn'}},
+      y1:{position:'right',grid:{drawOnChartArea:false},title:{display:true,text:'NEO %'},min:0,max:60},
+      x:{grid:{display:false}}},
+    plugins:{legend:{position:'bottom'},tooltip:{callbacks:{afterBody:(i)=>i[0].dataIndex===0?'Tỷ lệ cầu/cung = 1,57×':''}}}}
+});
+
+/* 2. Địa bàn */
+new Chart(document.getElementById('c_geo'),{
+  type:'doughnut',
+  data:{labels:['TP.HCM (cũ)','Bình Dương (cũ)','Bà Rịa – Vũng Tàu (cũ)'],
+    datasets:[{data:[136340,105080,72261],backgroundColor:[C.acc,C.amb,C.tea],borderColor:'#161b22',borderWidth:3}]},
+  options:{maintainAspectRatio:false,responsive:true,cutout:'58%',
+    plugins:{legend:{position:'bottom'},
+      tooltip:{callbacks:{label:c=>` ${c.label}: ${c.raw.toLocaleString('vi-VN')} vị trí (${(c.raw/313681*100).toFixed(1)}%)`}}}}
+});
+
+/* 3. Cơ cấu khu vực kinh tế */
+new Chart(document.getElementById('c_sector'),{
+  type:'doughnut',
+  data:{labels:['Dịch vụ','Công nghiệp & Xây dựng','Nông–Lâm–Thuỷ sản'],
+    datasets:[{data:[40.9,33.9,25.2],backgroundColor:[C.acc2,C.grn,C.amb],borderColor:'#161b22',borderWidth:3}]},
+  options:{maintainAspectRatio:false,responsive:true,cutout:'55%',
+    plugins:{legend:{position:'bottom'},tooltip:{callbacks:{label:c=>` ${c.label}: ${c.raw}%`}}}}
+});
+
+/* 4. Thu nhập */
+new Chart(document.getElementById('c_income'),{
+  type:'bar',
+  data:{labels:['Thành thị','Nam','Chung','Nữ','Nông thôn'],
+    datasets:[{label:'Triệu đồng/tháng',data:[10.6,10.1,9.0,7.8,7.9],
+      backgroundColor:[C.grn,C.acc,C.acc2,C.pnk,C.amb],borderRadius:5}]},
+  options:{indexAxis:'y',maintainAspectRatio:false,responsive:true,
+    scales:{x:{grid:GRID,max:12},y:{grid:{display:false}}},
+    plugins:{legend:{display:false},tooltip:{callbacks:{label:c=>` ${c.raw} triệu đồng/tháng`}}}}
+});
+
+/* 5. Lệch pha trình độ */
+new Chart(document.getElementById('c_edu'),{
+  type:'bar',
+  data:{labels:['Không xác định\n+ THCS','THPT\n(kinh doanh–bán lẻ)','Đại học','Marketing–\nTruyền thông'],
+    datasets:[
+      {label:'% Nguồn cung',data:[33.35,44.66,13.08,9.58],backgroundColor:C.acc,borderRadius:5},
+      {label:'% Nhu cầu tuyển dụng',data:[67.70,null,4.41,1.27],backgroundColor:C.grn,borderRadius:5}
+    ]},
+  options:{maintainAspectRatio:false,responsive:true,
+    scales:{y:{grid:GRID,title:{display:true,text:'%'}},x:{grid:{display:false}}},
+    plugins:{legend:{position:'bottom'},
+      tooltip:{callbacks:{label:c=>c.raw===null?' Không có số liệu công bố':` ${c.dataset.label}: ${c.raw}%`}}}}
+});
+
+/* 6. Chỉ số căng thẳng */
+new Chart(document.getElementById('c_tension'),{
+  type:'bar',
+  data:{labels:['Sản xuất &\nvận hành máy','Không xác định\n+ THCS','Kinh doanh–\nbán lẻ','Đại học','Marketing–\nTruyền thông'],
+    datasets:[{label:'Chỉ số cầu/cung',data:[3.25,2.03,1.00,0.34,0.13],
+      backgroundColor:[C.red,'#f97362',C.grn,'#5b8ff9',C.gry],borderRadius:5}]},
+  options:{maintainAspectRatio:false,responsive:true,
+    scales:{y:{grid:GRID,title:{display:true,text:'Chỉ số (1,0 = cân bằng)'}},x:{grid:{display:false}}},
+    plugins:{legend:{display:false},
+      tooltip:{callbacks:{label:c=>` ${c.raw} — ${c.raw>1.3?'thiếu người':c.raw<0.7?'thừa người':'cân bằng'}`}}}}
+});
+
+/* 7. Tuổi BHTN */
+new Chart(document.getElementById('c_age'),{
+  type:'doughnut',
+  data:{labels:['30–45 tuổi','Nhóm tuổi khác'],
+    datasets:[{data:[54,46],backgroundColor:[C.red,'#2a3140'],borderColor:'#161b22',borderWidth:3}]},
+  options:{maintainAspectRatio:false,responsive:true,cutout:'62%',
+    plugins:{legend:{position:'bottom'},
+      tooltip:{callbacks:{label:c=>c.dataIndex===0?' 30–45 tuổi: 54% (hơn 18.000 người)':' Nhóm khác: 46% (~15.000 người)'}}}}
+});
+
+/* 8. BHTN 6 tháng */
+new Chart(document.getElementById('c_ui'),{
+  type:'bar',
+  data:{labels:['6T/2025','6T/2026'],
+    datasets:[
+      {label:'Hồ sơ nộp',data:[101663,102395],backgroundColor:C.amb,borderRadius:5},
+      {label:'Có quyết định hưởng',data:[null,86000],backgroundColor:C.acc,borderRadius:5}
+    ]},
+  options:{maintainAspectRatio:false,responsive:true,
+    scales:{y:{grid:GRID,title:{display:true,text:'Số hồ sơ / người'}},x:{grid:{display:false}}},
+    plugins:{legend:{position:'bottom'},
+      tooltip:{callbacks:{label:c=>c.raw===null?' Không có số liệu':` ${c.dataset.label}: ${c.raw.toLocaleString('vi-VN')}`}}}}
+});
+
+/* 9. Gap ngành nóng/nguội */
+new Chart(document.getElementById('c_gap'),{
+  type:'bar',
+  data:{labels:['Sản xuất & vận hành máy'],
+    datasets:[
+      {label:'Nhu cầu tuyển dụng (vị trí)',data:[12756],backgroundColor:C.red,borderRadius:5},
+      {label:'Nguồn cung (người)',data:[3925],backgroundColor:C.acc,borderRadius:5}
+    ]},
+  options:{indexAxis:'y',maintainAspectRatio:false,responsive:true,
+    scales:{x:{grid:GRID,title:{display:true,text:'Số vị trí / người · Q2-2026'}},y:{grid:{display:false}}},
+    plugins:{legend:{position:'bottom'},
+      tooltip:{callbacks:{afterBody:()=>'Thiếu hụt: 8.831 người (cầu gấp 3,25 lần cung)'}}}}
+});
+
+/* 10. Lương */
+new Chart(document.getElementById('c_salary'),{
+  type:'bar',
+  data:{labels:['Logistics (fresh–2yr)','Lập trình viên','Quản trị hệ thống–mạng','Tester phần mềm','IT Helpdesk'],
+    datasets:[
+      {label:'Mức thấp',data:[10,12,15,10,8],backgroundColor:'#2a3140',borderRadius:{topLeft:5,bottomLeft:5}},
+      {label:'Biên độ đến mức cao',data:[24,18,10,8,4],backgroundColor:C.tea,borderRadius:{topRight:5,bottomRight:5}}
+    ]},
+  options:{indexAxis:'y',maintainAspectRatio:false,responsive:true,
+    scales:{x:{stacked:true,grid:GRID,title:{display:true,text:'Triệu đồng/tháng'}},y:{stacked:true,grid:{display:false}}},
+    plugins:{legend:{position:'bottom'},
+      tooltip:{callbacks:{label:function(c){
+        const lo=[10,12,15,10,8][c.dataIndex], hi=[34,30,25,18,12][c.dataIndex];
+        return c.datasetIndex===0?` Từ ${lo} triệu`:` Đến ${hi} triệu`;}}}}}
+});
+
+/* 11. Kỹ năng số */
+new Chart(document.getElementById('c_skill'),{
+  type:'bar',
+  data:{labels:['Yêu cầu kỹ năng số\ncơ bản','Yêu cầu kỹ năng số\nchuyên sâu','Tỷ lệ LĐ tay nghề cao\n(mục tiêu 2026)'],
+    datasets:[{label:'% việc làm',data:[68,20,30],backgroundColor:[C.grn,C.acc2,C.amb],borderRadius:5}]},
+  options:{maintainAspectRatio:false,responsive:true,
+    scales:{y:{grid:GRID,max:100,title:{display:true,text:'%'}},x:{grid:{display:false}}},
+    plugins:{legend:{display:false},tooltip:{callbacks:{label:c=>` ${c.raw}%`}}}}
+});
+
+/* 12. Sáp nhập */
+new Chart(document.getElementById('c_merge'),{
+  type:'bar',
+  data:{labels:['TP.HCM (cũ)','Bình Dương (cũ)','BR–Vũng Tàu (cũ)'],
+    datasets:[{label:'Nhu cầu tuyển dụng 2026 (vị trí)',data:[136340,105080,72261],
+      backgroundColor:[C.acc,C.amb,C.tea],borderRadius:6}]},
+  options:{maintainAspectRatio:false,responsive:true,
+    scales:{y:{grid:GRID,title:{display:true,text:'Số vị trí'}},x:{grid:{display:false}}},
+    plugins:{legend:{display:false},
+      tooltip:{callbacks:{
+        label:c=>` ${c.raw.toLocaleString('vi-VN')} vị trí (${(c.raw/313681*100).toFixed(1)}%)`,
+        afterBody:i=>['Dịch vụ – tài chính – CNTT – TMĐT','Sản xuất – vận hành dây chuyền','Cảng biển – logistics – vận tải'][i[0].dataIndex]}}}}
+});
+</script>
+</body>
+</html>
