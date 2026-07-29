@@ -10,95 +10,167 @@
 <meta property="og:description" content="Phân tích chuyên sâu cung–cầu, lệch pha kỹ năng, tác động sáp nhập & AI. Cập nhật đến tháng 7/2026.">
 <meta property="og:type" content="website">
 <meta name="twitter:card" content="summary_large_image">
+<meta name="theme-color" content="#07111f">
 <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>📊</text></svg>">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700;800&display=swap" rel="stylesheet">
 <title>Thị trường lao động TP.HCM 2026 — Dashboard phân tích</title>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.min.js"></script>
 <style>
 :root{
-  --bg:#0d1117; --panel:#161b22; --panel2:#1c2230; --line:#2a3140;
-  --txt:#e6edf3; --txt2:#9aa7b8; --txt3:#6e7d90;
-  --accent:#4f9cf9; --accent2:#7c5cff;
-  --green:#2ecc8f; --amber:#f5a524; --red:#f4516c; --teal:#17c1c9; --pink:#ff6b9d;
-  --grid:rgba(255,255,255,.06);
+  --bg:#07111f; --bg2:#0a1524; --panel:#0e1a2b; --panel2:#142238; --line:#22334b;
+  --txt:#f4f7fb; --txt2:#aab8ca; --txt3:#71839b;
+  --accent:#5aa7ff; --accent2:#8b7cff;
+  --green:#34d399; --amber:#f8b84e; --red:#fb7185; --teal:#22d3d9; --pink:#f472b6;
+  --grid:rgba(162,184,211,.09);
+  --shadow:0 24px 60px rgba(0,0,0,.24);
+  --shadow-soft:0 12px 30px rgba(0,0,0,.16);
 }
 *{box-sizing:border-box;margin:0;padding:0}
+html{scroll-behavior:smooth;scroll-padding-top:100px}
 body{
-  background:var(--bg); color:var(--txt);
-  font-family:'Segoe UI',system-ui,-apple-system,'Helvetica Neue',Arial,sans-serif;
-  line-height:1.6; padding:0 0 60px;
+  min-height:100vh;background:
+    radial-gradient(circle at 15% 8%,rgba(90,167,255,.09),transparent 26rem),
+    radial-gradient(circle at 88% 28%,rgba(139,124,255,.07),transparent 28rem),
+    var(--bg);
+  color:var(--txt);
+  font-family:'Be Vietnam Pro','Segoe UI',system-ui,-apple-system,sans-serif;
+  line-height:1.65;padding:0 0 64px;-webkit-font-smoothing:antialiased;
 }
-.wrap{max-width:1400px;margin:0 auto;padding:0 20px}
+body::before{
+  content:'';position:fixed;inset:0;pointer-events:none;z-index:-1;opacity:.32;
+  background-image:linear-gradient(rgba(255,255,255,.018) 1px,transparent 1px),
+  linear-gradient(90deg,rgba(255,255,255,.018) 1px,transparent 1px);
+  background-size:52px 52px;
+}
+::selection{background:rgba(90,167,255,.28);color:#fff}
+::-webkit-scrollbar{width:10px;height:8px}
+::-webkit-scrollbar-track{background:#07111f}
+::-webkit-scrollbar-thumb{background:#263a55;border:2px solid #07111f;border-radius:20px}
+.wrap{width:min(100% - 40px,1400px);margin:0 auto}
 
 /* HEADER */
 header{
-  background:linear-gradient(135deg,#12263f 0%,#1a1633 55%,#0d1117 100%);
-  border-bottom:1px solid var(--line); padding:34px 0 28px; margin-bottom:26px;
+  position:relative;isolation:isolate;overflow:hidden;
+  background:
+    radial-gradient(circle at 78% 18%,rgba(90,167,255,.19),transparent 24rem),
+    radial-gradient(circle at 58% 120%,rgba(139,124,255,.18),transparent 34rem),
+    linear-gradient(130deg,#0c2139 0%,#10182f 52%,#090f1d 100%);
+  border-bottom:1px solid rgba(132,161,197,.2);
+  padding:64px 0 58px;margin-bottom:26px;
 }
-h1{font-size:31px;font-weight:700;letter-spacing:-.5px;margin-bottom:8px}
-h1 span{background:linear-gradient(90deg,var(--accent),var(--accent2));-webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent}
-.sub{color:var(--txt2);font-size:15px;max-width:900px}
-.stamp{display:inline-flex;gap:8px;align-items:center;margin-top:14px;font-size:12.5px;color:var(--txt3);
-  background:rgba(255,255,255,.04);border:1px solid var(--line);padding:6px 12px;border-radius:20px}
-.dot{width:7px;height:7px;border-radius:50%;background:var(--green);box-shadow:0 0 8px var(--green)}
+header::before{
+  content:'';position:absolute;inset:0;z-index:-1;opacity:.28;
+  background-image:linear-gradient(rgba(255,255,255,.055) 1px,transparent 1px),
+  linear-gradient(90deg,rgba(255,255,255,.055) 1px,transparent 1px);
+  background-size:64px 64px;mask-image:linear-gradient(90deg,#000,transparent 82%);
+}
+header::after{
+  content:'';position:absolute;width:360px;height:360px;right:-110px;top:-210px;z-index:-1;
+  border:1px solid rgba(255,255,255,.12);border-radius:50%;box-shadow:
+  0 0 0 56px rgba(255,255,255,.025),0 0 0 112px rgba(255,255,255,.018);
+}
+.hero{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:56px;align-items:end}
+.eyebrow{display:flex;align-items:center;gap:10px;margin-bottom:18px;color:#9ccaff;font-size:11px;font-weight:800;letter-spacing:1.7px;text-transform:uppercase}
+.eyebrow::before{content:'';width:34px;height:1px;background:linear-gradient(90deg,var(--accent),var(--teal))}
+h1{max-width:970px;font-size:clamp(35px,4vw,58px);font-weight:800;line-height:1.12;letter-spacing:-1.8px;margin-bottom:17px;text-wrap:balance}
+h1 span{background:linear-gradient(95deg,#63b3ff 5%,#9a89ff 92%);-webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent}
+.sub{color:#b4c2d4;font-size:15px;line-height:1.78;max-width:920px}
+.stamp{
+  display:inline-flex;gap:9px;align-items:center;margin-top:22px;font-size:12px;color:#90a2b8;
+  background:rgba(8,18,33,.42);border:1px solid rgba(148,175,207,.2);
+  padding:8px 13px;border-radius:999px;box-shadow:inset 0 1px rgba(255,255,255,.04);
+}
+.dot{width:7px;height:7px;border-radius:50%;background:var(--green);box-shadow:0 0 0 4px rgba(52,211,153,.11),0 0 14px var(--green)}
+.hero-mark{width:208px;padding:21px 22px;border:1px solid rgba(163,190,222,.2);border-radius:18px;background:rgba(7,17,31,.33);backdrop-filter:blur(14px);box-shadow:var(--shadow-soft)}
+.hero-mark span{display:block;color:#8fa5be;font-size:10px;font-weight:800;letter-spacing:1.6px;text-transform:uppercase}
+.hero-mark strong{display:block;margin:2px 0 6px;font-size:50px;line-height:1;font-weight:800;letter-spacing:-3px;background:linear-gradient(120deg,#fff,#93c5fd);-webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent}
+.hero-mark i{display:block;width:100%;height:4px;border-radius:10px;background:linear-gradient(90deg,var(--accent) 0 64%,rgba(255,255,255,.08) 64%);font-style:normal}
 
 /* TABS */
-.tabs{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:24px;border-bottom:1px solid var(--line);padding-bottom:0}
-.tab{
-  background:none;border:none;color:var(--txt2);font-size:14px;font-weight:600;
-  padding:11px 16px;cursor:pointer;border-bottom:2px solid transparent;
-  font-family:inherit;transition:.15s;white-space:nowrap;
+.tabs{
+  position:sticky;top:12px;z-index:30;display:flex;gap:5px;overflow-x:auto;
+  margin-bottom:28px;padding:7px;
+  background:rgba(10,21,36,.86);border:1px solid rgba(115,144,178,.2);border-radius:14px;
+  backdrop-filter:blur(18px);box-shadow:0 14px 38px rgba(0,0,0,.24);
+  scrollbar-width:none;
 }
-.tab:hover{color:var(--txt);background:rgba(255,255,255,.03)}
-.tab.on{color:var(--accent);border-bottom-color:var(--accent)}
+.tabs::-webkit-scrollbar{display:none}
+.tab{
+  flex:1;background:transparent;border:1px solid transparent;border-radius:9px;color:var(--txt2);
+  font-size:12.5px;font-weight:700;padding:11px 13px;cursor:pointer;
+  font-family:inherit;transition:background .2s,color .2s,border-color .2s,transform .2s;white-space:nowrap;
+}
+.tab:hover{color:var(--txt);background:rgba(255,255,255,.045)}
+.tab.on{color:#fff;background:linear-gradient(135deg,rgba(90,167,255,.2),rgba(139,124,255,.13));border-color:rgba(116,179,255,.26);box-shadow:inset 0 1px rgba(255,255,255,.05)}
+.tab:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
 .page{display:none;animation:fade .25s ease}
 .page.on{display:block}
-@keyframes fade{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
+@keyframes fade{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
 
 /* KPI */
-.kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(215px,1fr));gap:14px;margin-bottom:24px}
-.kpi{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:17px 18px;position:relative;overflow:hidden}
-.kpi::before{content:'';position:absolute;left:0;top:0;bottom:0;width:3px;background:var(--accent)}
+.kpis{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:12px;margin-bottom:24px}
+.kpi{
+  min-height:154px;background:linear-gradient(145deg,rgba(20,34,56,.95),rgba(12,24,40,.95));
+  border:1px solid var(--line);border-radius:15px;padding:20px 18px 18px;position:relative;overflow:hidden;
+  box-shadow:var(--shadow-soft);transition:transform .22s,border-color .22s,box-shadow .22s;
+}
+.kpi:hover{transform:translateY(-3px);border-color:#345174;box-shadow:0 18px 36px rgba(0,0,0,.22)}
+.kpi::before{content:'';position:absolute;left:0;top:18px;bottom:18px;width:3px;border-radius:0 6px 6px 0;background:var(--accent);box-shadow:0 0 18px currentColor}
+.kpi::after{content:'';position:absolute;width:90px;height:90px;right:-54px;top:-48px;border:1px solid rgba(255,255,255,.065);border-radius:50%}
 .kpi.g::before{background:var(--green)} .kpi.a::before{background:var(--amber)}
 .kpi.r::before{background:var(--red)} .kpi.t::before{background:var(--teal)}
 .kpi.p::before{background:var(--accent2)}
-.kpi .lab{font-size:11.5px;color:var(--txt2);text-transform:uppercase;letter-spacing:.6px;font-weight:600;margin-bottom:7px}
-.kpi .val{font-size:28px;font-weight:700;line-height:1.15;letter-spacing:-.5px}
-.kpi .val small{font-size:15px;font-weight:600;color:var(--txt2)}
-.kpi .note{font-size:12px;color:var(--txt3);margin-top:6px}
-.kpi .chg{font-size:12px;font-weight:600;margin-top:5px}
+.kpi .lab{min-height:32px;font-size:10.5px;line-height:1.45;color:#9cacc0;text-transform:uppercase;letter-spacing:.72px;font-weight:700;margin-bottom:9px}
+.kpi .val{font-size:27px;font-weight:800;line-height:1.15;letter-spacing:-.8px;font-variant-numeric:tabular-nums}
+.kpi .val small{font-size:12px;font-weight:600;letter-spacing:0;color:var(--txt2)}
+.kpi .note{font-size:10.5px;line-height:1.55;color:var(--txt3);margin-top:8px}
+.kpi .chg{font-size:10.5px;line-height:1.55;font-weight:700;margin-top:7px}
 .up{color:var(--green)} .down{color:var(--red)} .flat{color:var(--txt2)}
 
 /* CARDS */
 .grid2{display:grid;grid-template-columns:1fr 1fr;gap:18px;margin-bottom:20px}
 .grid3{display:grid;grid-template-columns:repeat(3,1fr);gap:18px;margin-bottom:20px}
 .grid32{display:grid;grid-template-columns:1.6fr 1fr;gap:18px;margin-bottom:20px}
-.card{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:20px}
-.card h3{font-size:15.5px;font-weight:700;margin-bottom:4px}
-.card .cap{font-size:12.5px;color:var(--txt3);margin-bottom:16px}
+.card{
+  background:linear-gradient(145deg,rgba(15,28,46,.97),rgba(11,23,39,.97));
+  border:1px solid var(--line);border-radius:16px;padding:22px;overflow-x:auto;
+  box-shadow:var(--shadow-soft);transition:border-color .22s,box-shadow .22s;
+}
+.card:hover{border-color:#2d4462;box-shadow:0 18px 40px rgba(0,0,0,.2)}
+.card h3{font-size:15px;line-height:1.45;font-weight:700;letter-spacing:-.12px;margin-bottom:5px}
+.card .cap{font-size:11.5px;line-height:1.55;color:var(--txt3);margin-bottom:17px}
 .chartbox{position:relative;height:300px}
 .chartbox.tall{height:380px}
 .chartbox.short{height:250px}
 
 /* INSIGHT */
 .insight{
-  background:linear-gradient(135deg,rgba(79,156,249,.09),rgba(124,92,255,.05));
-  border:1px solid rgba(79,156,249,.28);border-left:3px solid var(--accent);
-  border-radius:10px;padding:15px 17px;margin:16px 0;font-size:14px;color:#cfe0f5;
+  position:relative;overflow:hidden;
+  background:linear-gradient(135deg,rgba(90,167,255,.105),rgba(139,124,255,.045));
+  border:1px solid rgba(90,167,255,.28);border-left:3px solid var(--accent);
+  border-radius:13px;padding:18px 20px;margin:18px 0;font-size:13px;line-height:1.78;color:#d1def0;
+  box-shadow:0 12px 28px rgba(0,0,0,.12);
 }
+.insight::after{content:'';position:absolute;width:130px;height:130px;right:-80px;top:-84px;border:1px solid rgba(255,255,255,.065);border-radius:50%}
 .insight b{color:#fff}
-.insight.warn{background:linear-gradient(135deg,rgba(244,81,108,.09),rgba(245,165,36,.05));border-color:rgba(244,81,108,.3);border-left-color:var(--red);color:#f6d5db}
-.insight.ok{background:linear-gradient(135deg,rgba(46,204,143,.09),rgba(23,193,201,.05));border-color:rgba(46,204,143,.28);border-left-color:var(--green);color:#cdf0e2}
-.insight .t{display:block;font-weight:700;color:#fff;margin-bottom:6px;font-size:13px;text-transform:uppercase;letter-spacing:.5px}
+.insight.warn{background:linear-gradient(135deg,rgba(251,113,133,.105),rgba(248,184,78,.04));border-color:rgba(251,113,133,.29);border-left-color:var(--red);color:#f4d7df}
+.insight.ok{background:linear-gradient(135deg,rgba(52,211,153,.105),rgba(34,211,217,.04));border-color:rgba(52,211,153,.27);border-left-color:var(--green);color:#d0eee4}
+.insight .t{display:block;font-weight:800;color:#fff;margin-bottom:8px;font-size:11px;text-transform:uppercase;letter-spacing:1px}
 
 /* TABLE */
-table{width:100%;border-collapse:collapse;font-size:13.5px}
-th{text-align:left;padding:10px 12px;background:var(--panel2);color:var(--txt2);font-size:11.5px;
-   text-transform:uppercase;letter-spacing:.5px;font-weight:700;border-bottom:1px solid var(--line)}
-td{padding:10px 12px;border-bottom:1px solid rgba(255,255,255,.045)}
+table{width:100%;min-width:720px;border-collapse:separate;border-spacing:0;font-size:12.5px}
+th{text-align:left;padding:12px 13px;background:rgba(20,34,56,.92);color:#a8b7ca;font-size:10px;
+   text-transform:uppercase;letter-spacing:.66px;font-weight:800;border-top:1px solid var(--line);border-bottom:1px solid var(--line)}
+th:first-child{border-left:1px solid var(--line);border-radius:9px 0 0 9px}
+th:last-child{border-right:1px solid var(--line);border-radius:0 9px 9px 0}
+td{padding:12px 13px;border-bottom:1px solid rgba(153,177,204,.075);vertical-align:top}
 tr:last-child td{border-bottom:none}
-tbody tr:hover{background:rgba(255,255,255,.025)}
+tbody tr{transition:background .18s}
+tbody tr:hover{background:rgba(90,167,255,.035)}
 .num{text-align:right;font-variant-numeric:tabular-nums;font-weight:600}
-.badge{display:inline-block;padding:2.5px 9px;border-radius:20px;font-size:11.5px;font-weight:700}
+.badge{display:inline-block;padding:3px 9px;border-radius:20px;font-size:10.5px;font-weight:800;white-space:nowrap}
 .b-hot{background:rgba(244,81,108,.16);color:#ff8fa3}
 .b-warm{background:rgba(245,165,36,.16);color:#ffc55c}
 .b-cool{background:rgba(79,156,249,.16);color:#7ab6ff}
@@ -106,42 +178,92 @@ tbody tr:hover{background:rgba(255,255,255,.025)}
 .b-ok{background:rgba(46,204,143,.16);color:#5ce0ac}
 
 /* MISC */
-.sec-title{font-size:19px;font-weight:700;margin:30px 0 6px;padding-left:12px;border-left:3px solid var(--accent)}
-.sec-sub{color:var(--txt2);font-size:13.5px;margin-bottom:18px;padding-left:15px}
+.sec-title{font-size:20px;line-height:1.4;font-weight:800;letter-spacing:-.35px;margin:36px 0 8px;padding-left:14px;border-left:3px solid var(--accent)}
+.sec-sub{max-width:1050px;color:var(--txt2);font-size:12.5px;line-height:1.7;margin-bottom:19px;padding-left:17px}
 ul.clean{list-style:none;padding-left:0}
-ul.clean li{padding:8px 0 8px 22px;position:relative;font-size:13.8px;color:#c9d5e4;border-bottom:1px solid rgba(255,255,255,.04)}
+ul.clean li{padding:10px 0 10px 22px;position:relative;font-size:12.5px;line-height:1.72;color:#cbd7e6;border-bottom:1px solid rgba(153,177,204,.07)}
 ul.clean li:last-child{border-bottom:none}
-ul.clean li::before{content:'▸';position:absolute;left:2px;color:var(--accent);font-weight:700}
+ul.clean li::before{content:'';position:absolute;left:3px;top:19px;width:6px;height:6px;border:1.5px solid var(--accent);border-radius:50%}
 ul.clean li b{color:#fff}
-.pill{display:inline-block;padding:4px 11px;margin:3px 4px 3px 0;border-radius:6px;font-size:12.5px;
-  background:var(--panel2);border:1px solid var(--line);color:#c9d5e4}
+.pill{display:inline-block;padding:5px 11px;margin:4px 4px 4px 0;border-radius:999px;font-size:11px;font-weight:600;
+  background:rgba(20,34,56,.95);border:1px solid var(--line);color:#ced9e7}
 .pill.hi{background:rgba(46,204,143,.12);border-color:rgba(46,204,143,.3);color:#7fe3bd}
 .pill.lo{background:rgba(244,81,108,.12);border-color:rgba(244,81,108,.3);color:#ff9aab}
 .srclist{font-size:13px;color:var(--txt2)}
-.srclist a{color:var(--accent);text-decoration:none}
+.srclist a{color:#78b8ff;text-decoration:none;text-underline-offset:3px}
 .srclist a:hover{text-decoration:underline}
 .srclist li{padding:9px 0;border-bottom:1px solid rgba(255,255,255,.05)}
-footer{margin-top:40px;padding-top:20px;border-top:1px solid var(--line);color:var(--txt3);font-size:12.5px;text-align:center}
+footer{margin-top:44px;padding:24px 0 10px;border-top:1px solid var(--line);color:var(--txt3);font-size:11.5px;line-height:1.8;text-align:center}
 
 /* funnel/flow */
-.flow{display:flex;align-items:stretch;gap:0;margin:14px 0;flex-wrap:wrap}
-.step{flex:1;min-width:150px;background:var(--panel2);border:1px solid var(--line);padding:14px;position:relative}
-.step:first-child{border-radius:8px 0 0 8px}
-.step:last-child{border-radius:0 8px 8px 0}
-.step .n{font-size:11px;color:var(--txt3);font-weight:700;letter-spacing:.5px}
-.step .v{font-size:21px;font-weight:700;margin:4px 0 2px}
-.step .d{font-size:12px;color:var(--txt2)}
+.flow{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin:18px 0 24px}
+.step{
+  min-width:0;background:linear-gradient(145deg,rgba(20,34,56,.96),rgba(12,25,42,.96));
+  border:1px solid var(--line);border-radius:13px;padding:17px 16px;position:relative;box-shadow:var(--shadow-soft);
+}
+.step:not(:last-child)::after{content:'›';position:absolute;z-index:2;right:-10px;top:50%;transform:translateY(-50%);width:19px;height:28px;display:grid;place-items:center;background:var(--bg);color:#5d7694;font-size:20px}
+.step .n{font-size:9.5px;color:#8395ab;font-weight:800;letter-spacing:.75px}
+.step .v{font-size:21px;font-weight:800;letter-spacing:-.4px;margin:6px 0 3px}
+.step .d{font-size:10.5px;line-height:1.55;color:var(--txt2)}
 
-@media(max-width:1000px){.grid2,.grid3,.grid32{grid-template-columns:1fr}}
+@media(max-width:1180px){
+  .kpis{grid-template-columns:repeat(3,minmax(0,1fr))}
+  .kpi{min-height:140px}
+  .tab{flex:0 0 auto}
+}
+@media(max-width:1000px){
+  .grid2,.grid3,.grid32{grid-template-columns:1fr}
+  .hero{grid-template-columns:1fr}
+  .hero-mark{display:none}
+}
+@media(max-width:760px){
+  .wrap{width:min(100% - 28px,1400px)}
+  header{padding:45px 0 40px;margin-bottom:18px}
+  h1{font-size:35px;letter-spacing:-1.2px}
+  .sub{font-size:13px}
+  .stamp{align-items:flex-start;line-height:1.5}
+  .tabs{top:8px;margin-bottom:20px;border-radius:12px}
+  .tab{font-size:11.5px;padding:10px 12px}
+  .kpis{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+  .kpi{min-height:136px;padding:18px 15px 16px}
+  .kpi .val{font-size:25px}
+  .card{padding:18px;border-radius:14px}
+  .chartbox{height:275px}
+  .chartbox.tall{height:340px}
+  .flow{grid-template-columns:1fr 1fr}
+  .step:not(:last-child)::after{display:none}
+  .insight{padding:16px 17px;font-size:12.5px}
+}
+@media(max-width:480px){
+  .kpis{grid-template-columns:1fr}
+  .kpi{min-height:0}
+  .kpi .lab{min-height:0}
+  .flow{grid-template-columns:1fr}
+  .eyebrow{font-size:9.5px;letter-spacing:1.25px}
+  h1{font-size:31px}
+  .sec-title{font-size:18px}
+}
+@media(prefers-reduced-motion:reduce){
+  html{scroll-behavior:auto}
+  *,*::before,*::after{animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important}
+}
 </style>
 </head>
 <body>
 
 <header>
-  <div class="wrap">
-    <h1>Thị trường lao động <span>TP.HCM 2026</span></h1>
-    <p class="sub">Phân tích chuyên sâu cung – cầu, lệch pha kỹ năng, tác động sáp nhập &amp; AI. Dữ liệu tổng hợp từ Cục Thống kê, Trung tâm Dịch vụ việc làm TP.HCM (CSE), ManpowerGroup và báo chí chính thống.</p>
-    <div class="stamp"><span class="dot"></span> Cập nhật dữ liệu đến <b style="color:var(--txt)">tháng 7/2026</b> &nbsp;·&nbsp; Ngày lập: 28/07/2026</div>
+  <div class="wrap hero">
+    <div class="hero-copy">
+      <div class="eyebrow">Labor Market Intelligence</div>
+      <h1>Thị trường lao động <span>TP.HCM 2026</span></h1>
+      <p class="sub">Phân tích chuyên sâu cung – cầu, lệch pha kỹ năng, tác động sáp nhập &amp; AI. Dữ liệu tổng hợp từ Cục Thống kê, Trung tâm Dịch vụ việc làm TP.HCM (CSE), ManpowerGroup và báo chí chính thống.</p>
+      <div class="stamp"><span class="dot"></span> Cập nhật dữ liệu đến <b style="color:var(--txt)">tháng 7/2026</b> &nbsp;·&nbsp; Ngày lập: 28/07/2026</div>
+    </div>
+    <div class="hero-mark" aria-hidden="true">
+      <span>Data brief</span>
+      <strong>2026</strong>
+      <i></i>
+    </div>
   </div>
 </header>
 
@@ -588,25 +710,59 @@ footer{margin-top:40px;padding-top:20px;border-top:1px solid var(--line);color:v
 
 <script>
 /* ---------- TABS ---------- */
-document.querySelectorAll('.tab').forEach(t=>{
-  t.onclick=()=>{
-    document.querySelectorAll('.tab').forEach(x=>x.classList.remove('on'));
-    document.querySelectorAll('.page').forEach(x=>x.classList.remove('on'));
+const tabs=[...document.querySelectorAll('.tab')];
+const pages=[...document.querySelectorAll('.page')];
+document.querySelector('.tabs').setAttribute('role','tablist');
+tabs.forEach((t,index)=>{
+  const page=document.getElementById(t.dataset.p);
+  t.setAttribute('role','tab');
+  t.setAttribute('aria-controls',t.dataset.p);
+  t.setAttribute('aria-selected',index===0?'true':'false');
+  t.tabIndex=index===0?0:-1;
+  page.setAttribute('role','tabpanel');
+  page.setAttribute('aria-labelledby',t.dataset.p+'-tab');
+  t.id=t.dataset.p+'-tab';
+
+  const activate=()=>{
+    tabs.forEach(x=>{x.classList.remove('on');x.setAttribute('aria-selected','false');x.tabIndex=-1});
+    pages.forEach(x=>x.classList.remove('on'));
     t.classList.add('on');
-    document.getElementById(t.dataset.p).classList.add('on');
+    t.setAttribute('aria-selected','true');
+    t.tabIndex=0;
+    page.classList.add('on');
+    requestAnimationFrame(()=>page.querySelectorAll('canvas').forEach(canvas=>Chart.getChart(canvas)?.resize()));
     window.scrollTo({top:0,behavior:'smooth'});
+  };
+  t.onclick=activate;
+  t.onkeydown=e=>{
+    if(!['ArrowLeft','ArrowRight','Home','End'].includes(e.key))return;
+    e.preventDefault();
+    let next=index;
+    if(e.key==='ArrowLeft')next=(index-1+tabs.length)%tabs.length;
+    if(e.key==='ArrowRight')next=(index+1)%tabs.length;
+    if(e.key==='Home')next=0;
+    if(e.key==='End')next=tabs.length-1;
+    tabs[next].focus();
+    tabs[next].click();
   };
 });
 
 /* ---------- CHART DEFAULTS ---------- */
-Chart.defaults.color='#9aa7b8';
-Chart.defaults.font.family="'Segoe UI',system-ui,sans-serif";
-Chart.defaults.font.size=12;
+Chart.defaults.color='#aab8ca';
+Chart.defaults.font.family="'Be Vietnam Pro','Segoe UI',system-ui,sans-serif";
+Chart.defaults.font.size=11;
 Chart.defaults.plugins.legend.labels.usePointStyle=true;
 Chart.defaults.plugins.legend.labels.boxWidth=8;
 Chart.defaults.plugins.legend.labels.padding=14;
-const GRID={color:'rgba(255,255,255,.06)'};
-const C={acc:'#4f9cf9',acc2:'#7c5cff',grn:'#2ecc8f',amb:'#f5a524',red:'#f4516c',tea:'#17c1c9',pnk:'#ff6b9d',gry:'#6e7d90'};
+Chart.defaults.plugins.tooltip.backgroundColor='rgba(7,17,31,.96)';
+Chart.defaults.plugins.tooltip.titleColor='#f4f7fb';
+Chart.defaults.plugins.tooltip.bodyColor='#c8d5e5';
+Chart.defaults.plugins.tooltip.borderColor='#2c425f';
+Chart.defaults.plugins.tooltip.borderWidth=1;
+Chart.defaults.plugins.tooltip.padding=12;
+Chart.defaults.plugins.tooltip.cornerRadius=9;
+const GRID={color:'rgba(162,184,211,.09)'};
+const C={acc:'#5aa7ff',acc2:'#8b7cff',grn:'#34d399',amb:'#f8b84e',red:'#fb7185',tea:'#22d3d9',pnk:'#f472b6',gry:'#71839b'};
 
 /* 1. Cung-cầu theo quý */
 new Chart(document.getElementById('c_sd'),{
@@ -629,7 +785,7 @@ new Chart(document.getElementById('c_sd'),{
 new Chart(document.getElementById('c_geo'),{
   type:'doughnut',
   data:{labels:['TP.HCM (cũ)','Bình Dương (cũ)','Bà Rịa – Vũng Tàu (cũ)'],
-    datasets:[{data:[136340,105080,72261],backgroundColor:[C.acc,C.amb,C.tea],borderColor:'#161b22',borderWidth:3}]},
+    datasets:[{data:[136340,105080,72261],backgroundColor:[C.acc,C.amb,C.tea],borderColor:'#0e1a2b',borderWidth:3}]},
   options:{maintainAspectRatio:false,responsive:true,cutout:'58%',
     plugins:{legend:{position:'bottom'},
       tooltip:{callbacks:{label:c=>` ${c.label}: ${c.raw.toLocaleString('vi-VN')} vị trí (${(c.raw/313681*100).toFixed(1)}%)`}}}}
@@ -639,7 +795,7 @@ new Chart(document.getElementById('c_geo'),{
 new Chart(document.getElementById('c_sector'),{
   type:'doughnut',
   data:{labels:['Dịch vụ','Công nghiệp & Xây dựng','Nông–Lâm–Thuỷ sản'],
-    datasets:[{data:[40.9,33.9,25.2],backgroundColor:[C.acc2,C.grn,C.amb],borderColor:'#161b22',borderWidth:3}]},
+    datasets:[{data:[40.9,33.9,25.2],backgroundColor:[C.acc2,C.grn,C.amb],borderColor:'#0e1a2b',borderWidth:3}]},
   options:{maintainAspectRatio:false,responsive:true,cutout:'55%',
     plugins:{legend:{position:'bottom'},tooltip:{callbacks:{label:c=>` ${c.label}: ${c.raw}%`}}}}
 });
@@ -685,7 +841,7 @@ new Chart(document.getElementById('c_tension'),{
 new Chart(document.getElementById('c_age'),{
   type:'doughnut',
   data:{labels:['30–45 tuổi','Nhóm tuổi khác'],
-    datasets:[{data:[54,46],backgroundColor:[C.red,'#2a3140'],borderColor:'#161b22',borderWidth:3}]},
+    datasets:[{data:[54,46],backgroundColor:[C.red,'#22334b'],borderColor:'#0e1a2b',borderWidth:3}]},
   options:{maintainAspectRatio:false,responsive:true,cutout:'62%',
     plugins:{legend:{position:'bottom'},
       tooltip:{callbacks:{label:c=>c.dataIndex===0?' 30–45 tuổi: 54% (hơn 18.000 người)':' Nhóm khác: 46% (~15.000 người)'}}}}
@@ -724,7 +880,7 @@ new Chart(document.getElementById('c_salary'),{
   type:'bar',
   data:{labels:['Logistics (fresh–2yr)','Lập trình viên','Quản trị hệ thống–mạng','Tester phần mềm','IT Helpdesk'],
     datasets:[
-      {label:'Mức thấp',data:[10,12,15,10,8],backgroundColor:'#2a3140',borderRadius:{topLeft:5,bottomLeft:5}},
+      {label:'Mức thấp',data:[10,12,15,10,8],backgroundColor:'#22334b',borderRadius:{topLeft:5,bottomLeft:5}},
       {label:'Biên độ đến mức cao',data:[24,18,10,8,4],backgroundColor:C.tea,borderRadius:{topRight:5,bottomRight:5}}
     ]},
   options:{indexAxis:'y',maintainAspectRatio:false,responsive:true,
